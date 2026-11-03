@@ -60,9 +60,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/snaps/{snap}/seen', [SnapController::class, 'seen'])->name('snaps.seen');
         Route::delete('/snaps/{snap}', [SnapController::class, 'destroy'])->name('snaps.destroy');
     });
-    Route::get('/teszt-verzio', function () {
-        return 'Ez a legfrissebb verzio: ' . now();
-    });
+
     // Web Push
     Route::post('/push/subscribe', [PushController::class, 'subscribe'])->name('push.subscribe');
     Route::post('/push/unsubscribe', [PushController::class, 'unsubscribe'])->name('push.unsubscribe');
