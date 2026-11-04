@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { CalendarHeart, Camera, ShoppingBasket, Gift, Heart } from 'lucide-vue-next';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
@@ -14,6 +14,8 @@ const props = defineProps({
     nextEvent: Object,
     shoppingOpen: { type: Number, default: 0 },
     wishesPending: { type: Number, default: 0 },
+    thinkingIncoming: { type: Object, default: null },
+    thinkingCooldown: { type: Number, default: 0 },
 });
 
 const page = usePage();
@@ -26,6 +28,69 @@ const { burst } = useBurst();
 
 const hour = new Date().getHours();
 const greeting = hour < 10 ? 'Jó reggelt' : hour < 18 ? 'Szia' : 'Jó estét';
+
+// "Gondolok rád": the server clears the nudge once handed over, so it is kept here until dismissed.
+const incoming = ref(props.thinkingIncoming);
+const cooldown = ref(props.thinkingCooldown);
+const now = ref(Date.now());
+let pollTimer;
+let tickTimer;
+
+watch(
+    () => props.thinkingIncoming,
+    (value) => {
+        if (value) incoming.value = value;
+    },
+);
+
+const sentAgo = computed(() => {
+    if (!incoming.value) return '';
+    const minutes = Math.floor((now.value / 1000 - incoming.value.sent_at) / 60);
+    return minutes < 1 ? 'épp most' : `${minutes} perce`;
+});
+
+const cooldownMinutes = computed(() => Math.max(1, Math.ceil(cooldown.value / 60)));
+
+const sendThought = async (event) => {
+    if (cooldown.value > 0) return;
+
+    burst(event, 'mixed', 14);
+    cooldown.value = 15 * 60; // optimistic, corrected by the server response
+
+    try {
+        const { data } = await window.axios.post(route('thinking.store'));
+        cooldown.value = data.cooldown;
+    } catch (error) {
+        cooldown.value = error.response?.data?.cooldown ?? 0;
+    }
+};
+
+const poll = async () => {
+    if (document.hidden) return;
+
+    try {
+        const { data } = await window.axios.get(route('thinking.show'));
+        if (data.incoming) incoming.value = data.incoming;
+        cooldown.value = data.cooldown;
+    } catch {
+        // Transient network error: try again on the next tick.
+    }
+};
+const onVisible = () => poll();
+
+onMounted(() => {
+    pollTimer = setInterval(poll, 5000);
+    tickTimer = setInterval(() => {
+        now.value = Date.now();
+        if (cooldown.value > 0) cooldown.value--;
+    }, 1000);
+    document.addEventListener('visibilitychange', onVisible);
+});
+onBeforeUnmount(() => {
+    clearInterval(pollTimer);
+    clearInterval(tickTimer);
+    document.removeEventListener('visibilitychange', onVisible);
+});
 
 const tiles = computed(() =>
     [
@@ -69,6 +134,21 @@ const tiles = computed(() =>
             </p>
         </section>
 
+        <button
+            v-if="incoming"
+            type="button"
+            class="card animate-glow flex w-full items-center gap-4 border border-primary/40 p-5 text-left"
+            @click="incoming = null"
+        >
+            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary/15 text-primary">
+                <Heart :size="24" fill="currentColor" class="animate-heartbeat" />
+            </div>
+            <div>
+                <h2 class="font-extrabold">{{ incoming.from_name }} gondolt rád nemrégiben!</h2>
+                <p class="text-sm text-ink-soft">{{ sentAgo }} · koppints az elrejtéshez 💗</p>
+            </div>
+        </button>
+
         <InstallCard v-if="ui.install_card !== false" />
         <NotificationCard v-if="ui.notification_card !== false" />
 
@@ -98,11 +178,14 @@ const tiles = computed(() =>
         </section>
 
         <section v-if="ui.burst_button !== false" class="text-center">
-            <button type="button" class="btn-primary" @click="burst($event, 'mixed', 14)">
+            <button type="button" class="btn-primary disabled:opacity-60" :disabled="cooldown > 0" @click="sendThought">
                 <Heart :size="20" fill="currentColor" />
                 Gondolok rád
             </button>
-            <p class="mt-2 text-xs text-ink-soft">Koppints, és szétpattannak a szívek!</p>
+            <p class="mt-2 text-xs text-ink-soft">
+                <template v-if="cooldown > 0">Elküldve 💗 Újra {{ cooldownMinutes }} perc múlva küldhetsz.</template>
+                <template v-else>Koppints, és {{ partner?.name ?? 'a párod' }} értesül róla!</template>
+            </p>
         </section>
     </div>
 </template>

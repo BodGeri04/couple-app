@@ -133,6 +133,10 @@
     .animate-heartbeat {
         animation: heartbeat 0.9s ease-in-out infinite;
     }
+
+    .animate-glow {
+        animation: glow-pulse 2s ease-in-out infinite;
+    }
 }
 
 /* ---------- Animations ---------- */
@@ -181,6 +185,18 @@
     100% {
         transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot));
         opacity: 0;
+    }
+}
+
+@keyframes glow-pulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgb(var(--c-primary) / 0.45), 0 0 18px 2px rgb(var(--c-primary) / 0.25);
+    }
+
+    50% {
+        box-shadow: 0 0 0 10px rgb(var(--c-primary) / 0), 0 0 30px 6px rgb(var(--c-primary) / 0.4);
     }
 }
 
@@ -290,7 +306,8 @@
 @media (prefers-reduced-motion: reduce) {
 
     .animate-float,
-    .animate-heartbeat {
+    .animate-heartbeat,
+    .animate-glow {
         animation: none !important;
     }
 

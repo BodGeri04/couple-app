@@ -28,6 +28,7 @@ class LogActivity
         'wishes.destroy' => 'Kívánság törölve',
         'snaps.store' => 'Pillanat elküldve',
         'snaps.destroy' => 'Pillanat törölve',
+        'thinking.store' => 'Gondolok rád elküldve',
         'profile.update' => 'Profil módosítva',
         'profile.destroy' => 'Fiók törölve',
         'password.update' => 'Jelszó megváltoztatva',
