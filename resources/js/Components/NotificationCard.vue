@@ -3,7 +3,7 @@ import { onMounted } from 'vue';
 import { Bell, BellOff, BellRing } from 'lucide-vue-next';
 import { usePush } from '@/Composables/usePush';
 
-const { state, busy, message, detail, diagnostics, refresh, enable, disable, sendTest } = usePush();
+const { state, busy, message, /*detail, diagnostics,*/ refresh, enable, disable, sendTest } = usePush();
 
 onMounted(refresh);
 </script>
@@ -84,10 +84,10 @@ onMounted(refresh);
         </div>
     </section>
 
-    <!-- Temporary debug panel (remove once push works on iPhone) -->
+    <!-- Temporary debug panel (remove once push works on iPhone)
     <section class="card p-4 text-xs text-ink-soft">
         <p class="font-extrabold">Debug – state: {{ state }}</p>
         <p v-if="detail" class="mt-1 font-semibold text-primary">{{ detail }}</p>
         <pre class="mt-2 whitespace-pre-wrap break-all">{{ JSON.stringify(diagnostics, null, 2) }}</pre>
-    </section>
+    </section> -->
 </template>
