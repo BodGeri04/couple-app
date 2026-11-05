@@ -19,11 +19,23 @@ class SnapController extends Controller
     {
         $me = $request->user();
 
+        $mine = fn ($query) => $query->where('sender_id', $me->id)->orWhere('recipient_id', $me->id);
+
+        // Newest 30 threads, each loaded in full so a thread is never cut in half.
+        $threadIds = DailySnap::visible()
+            ->where($mine)
+            ->selectRaw('COALESCE(thread_id, id) as tid')
+            ->groupByRaw('COALESCE(thread_id, id)')
+            ->orderByRaw('MAX(created_at) desc, MAX(id) desc')
+            ->limit(30)
+            ->pluck('tid');
+
         $snaps = DailySnap::with('sender:id,name')
             ->visible()
-            ->where(fn ($query) => $query->where('sender_id', $me->id)->orWhere('recipient_id', $me->id))
+            ->where($mine)
+            ->where(fn ($query) => $query->whereIn('thread_id', $threadIds)->orWhere(fn ($q) => $q->whereNull('thread_id')->whereIn('id', $threadIds)))
             ->latest()
-            ->limit(60)
+            ->latest('id')
             ->get();
 
         return Inertia::render('Snaps/Index', [
@@ -50,9 +62,10 @@ class SnapController extends Controller
         ], [], ['photo' => 'kép', 'caption' => 'felirat']);
 
         // A reply must point at a snap that was sent TO me.
-        $replyTo = isset($data['reply_to_id'])
-            ? DailySnap::where('id', $data['reply_to_id'])->where('recipient_id', $me->id)->value('id')
+        $parent = isset($data['reply_to_id'])
+            ? DailySnap::where('id', $data['reply_to_id'])->where('recipient_id', $me->id)->first(['id', 'thread_id'])
             : null;
+        $replyTo = $parent?->id;
 
         // Encrypted before it ever touches the disk.
         $photo = $files->store($request->file('photo'));
@@ -69,7 +82,13 @@ class SnapController extends Controller
         $snap->mime_type = $photo['mime_type'];
         $snap->file_size = $photo['size'];
         $snap->thumb_path = $thumb['path'] ?? null;
+        $snap->thread_id = $parent ? ($parent->thread_id ?? $parent->id) : null;
         $snap->save();
+
+        // A brand-new photo starts its own thread.
+        if (! $snap->thread_id) {
+            $snap->forceFill(['thread_id' => $snap->id])->save();
+        }
 
         // Runs after the response is sent, so the upload feels instant.
         defer(fn () => $push->sendToUser($partner, [

@@ -46,6 +46,7 @@ class DailySnap extends Model
             'created_at' => $this->created_at->toIso8601String(),
             'viewed_at' => $this->viewed_at?->toIso8601String(),
             'reply_to_id' => $this->reply_to_id,
+            'thread_id' => $this->thread_id ?? $this->id,
             'image_url' => route('snaps.image', ['snap' => $this->id], false),
             'thumb_url' => route('snaps.image', ['snap' => $this->id, 'size' => 'thumb'], false),
         ];
