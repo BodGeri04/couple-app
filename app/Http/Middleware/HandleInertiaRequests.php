@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\DailySnap;
+use App\Models\LoveLetter;
 use App\Models\MenuItem;
 use App\Services\Settings;
 use Illuminate\Http\Request;
@@ -59,6 +60,8 @@ class HandleInertiaRequests extends Middleware
             'unseenSnaps' => fn () => $user
                 ? DailySnap::visible()->where('recipient_id', $user->id)->whereNull('viewed_at')->count()
                 : 0,
+            // The envelope to pop up: an arrived, still unopened letter (text and photos stay on the server).
+            'pendingLetter' => fn () => $user ? LoveLetter::pendingFor($user)?->toEnvelope() : null,
         ];
     }
 }

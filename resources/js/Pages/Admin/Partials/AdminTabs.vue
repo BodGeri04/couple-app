@@ -1,6 +1,6 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
-import { Image, LayoutDashboard, Palette, ScrollText, Users } from 'lucide-vue-next';
+import { Image, LayoutDashboard, Mail, Palette, ScrollText, Users } from 'lucide-vue-next';
 import FlashMessage from '@/Components/FlashMessage.vue';
 
 const page = usePage();
@@ -10,6 +10,7 @@ const tabs = [
     { label: 'Felhasználók', icon: Users, href: route('admin.users.index'), path: '/admin/users' },
     { label: 'Megjelenés', icon: Palette, href: route('admin.cms.index'), path: '/admin/cms' },
     { label: 'Képek', icon: Image, href: route('admin.media.index'), path: '/admin/media' },
+    { label: 'Levelek', icon: Mail, href: route('admin.letters.index'), path: '/admin/letters' },
     { label: 'Napló', icon: ScrollText, href: route('admin.logs.index'), path: '/admin/logs' },
 ];
 

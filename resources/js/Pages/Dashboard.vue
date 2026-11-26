@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { CalendarHeart, Camera, ShoppingBasket, Gift, Heart } from 'lucide-vue-next';
+import { CalendarHeart, Camera, ShoppingBasket, Gift, Heart, Mail } from 'lucide-vue-next';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import CountdownCard from '@/Components/CountdownCard.vue';
 import InstallCard from '@/Components/InstallCard.vue';
@@ -14,6 +14,7 @@ const props = defineProps({
     nextEvent: Object,
     shoppingOpen: { type: Number, default: 0 },
     wishesPending: { type: Number, default: 0 },
+    lettersCount: { type: Number, default: 0 },
     thinkingIncoming: { type: Object, default: null },
     thinkingCooldown: { type: Number, default: 0 },
 });
@@ -176,6 +177,16 @@ const tiles = computed(() =>
                 <div class="text-sm text-ink-soft">{{ tile.hint }}</div>
             </Link>
         </section>
+
+        <Link v-if="lettersCount" :href="route('letters.index')" class="card flex items-center gap-4 p-5 transition active:scale-[.98]">
+            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-surface-2 text-primary">
+                <Mail :size="24" />
+            </div>
+            <div>
+                <h2 class="font-extrabold">Leveleid</h2>
+                <p class="text-sm text-ink-soft">{{ lettersCount }} levél · olvasd újra őket 💌</p>
+            </div>
+        </Link>
 
         <section v-if="ui.burst_button !== false" class="text-center">
             <button type="button" class="btn-primary disabled:opacity-60" :disabled="cooldown > 0" @click="sendThought">

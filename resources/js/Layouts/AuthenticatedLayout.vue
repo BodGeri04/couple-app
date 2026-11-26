@@ -5,6 +5,7 @@ import { Heart, ShieldCheck } from 'lucide-vue-next';
 import BottomNav from '@/Components/BottomNav.vue';
 import AppVersion from '@/Components/AppVersion.vue';
 import BurstLayer from '@/Components/BurstLayer.vue';
+import LoveLetterEnvelope from '@/Components/LoveLetterEnvelope.vue';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
 import { usePullToRefresh } from '@/Composables/usePullToRefresh';
 import { useSiteTheme } from '@/Composables/useSiteTheme';
@@ -86,5 +87,6 @@ const heartStyle = computed(() => ({
 
         <BottomNav />
         <BurstLayer />
+        <LoveLetterEnvelope />
     </div>
 </template>

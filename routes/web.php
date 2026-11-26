@@ -3,12 +3,14 @@
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\CmsController as AdminCmsController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\LoveLetterController as AdminLoveLetterController;
 use App\Http\Controllers\Admin\MediaController as AdminMediaController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LoveLetterController;
 use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushController;
@@ -65,6 +67,12 @@ Route::middleware('auth')->group(function () {
         Route::delete('/snaps/{snap}', [SnapController::class, 'destroy'])->name('snaps.destroy');
     });
 
+    // Love letters (arrive at the time the admin scheduled; "pending" must come before "{letter}")
+    Route::get('/letters', [LoveLetterController::class, 'index'])->name('letters.index');
+    Route::get('/letters/pending', [LoveLetterController::class, 'pending'])->name('letters.pending');
+    Route::get('/letters/{letter}', [LoveLetterController::class, 'show'])->name('letters.show');
+    Route::get('/letters/{letter}/photos/{photo}', [LoveLetterController::class, 'photo'])->name('letters.photo');
+
     // Web Push
     Route::post('/push/subscribe', [PushController::class, 'subscribe'])->name('push.subscribe');
     Route::post('/push/unsubscribe', [PushController::class, 'unsubscribe'])->name('push.unsubscribe');
@@ -99,6 +107,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::delete('/media/{snap}', [AdminMediaController::class, 'destroy'])->name('media.destroy');
 
     Route::get('/logs', [AdminAuditLogController::class, 'index'])->name('logs.index');
+
+    Route::get('/letters', [AdminLoveLetterController::class, 'index'])->name('letters.index');
+    Route::post('/letters', [AdminLoveLetterController::class, 'store'])->name('letters.store');
+    Route::patch('/letters/{letter}', [AdminLoveLetterController::class, 'update'])->name('letters.update');
+    Route::delete('/letters/{letter}', [AdminLoveLetterController::class, 'destroy'])->name('letters.destroy');
+    Route::get('/letters/{letter}/photos/{photo}', [AdminLoveLetterController::class, 'photo'])->name('letters.photo');
 });
 
 require __DIR__ . '/auth.php';

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CalendarEvent;
+use App\Models\LoveLetter;
 use App\Models\ShoppingItem;
 use App\Models\Wish;
 use App\Services\ThinkingOfYou;
@@ -23,6 +24,7 @@ class DashboardController extends Controller
             'nextEvent' => CalendarEvent::upcoming(1)->first()?->toPayload(),
             'shoppingOpen' => ShoppingItem::where('is_checked', false)->count(),
             'wishesPending' => Wish::where('user_id', '!=', $me)->whereNull('reaction')->count(),
+            'lettersCount' => LoveLetter::due()->where('recipient_id', $me)->count(),
         ]);
     }
 }
