@@ -45,6 +45,7 @@ class HandleInertiaRequests extends Middleware
                     'snaps' => Settings::bool('feature_snaps'),
                     'shopping' => Settings::bool('feature_shopping'),
                     'wishes' => Settings::bool('feature_wishes'),
+                    'checkins' => Settings::bool('feature_checkins'),
                 ],
                 'ui' => [
                     'welcome_text' => Settings::get('welcome_text'),

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { Head, Link, usePage } from '@inertiajs/vue3';
-import { CalendarHeart, Camera, ShoppingBasket, Gift, Heart, Mail } from 'lucide-vue-next';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { CalendarHeart, Camera, ShoppingBasket, Gift, Heart, Mail, MoonStar } from 'lucide-vue-next';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import CountdownCard from '@/Components/CountdownCard.vue';
 import InstallCard from '@/Components/InstallCard.vue';
@@ -11,6 +11,7 @@ import NotificationCard from '@/Components/NotificationCard.vue';
 defineOptions({ layout: AuthenticatedLayout });
 
 const props = defineProps({
+    checkin: { type: Object, default: null },
     nextEvent: Object,
     shoppingOpen: { type: Number, default: 0 },
     wishesPending: { type: Number, default: 0 },
@@ -80,6 +81,7 @@ const poll = async () => {
 const onVisible = () => poll();
 
 onMounted(() => {
+    if (props.checkin?.state === 'revealed' && !props.checkin.recap_seen) router.reload({ only: ['checkin'] });
     pollTimer = setInterval(poll, 5000);
     tickTimer = setInterval(() => {
         now.value = Date.now();
@@ -91,6 +93,22 @@ onBeforeUnmount(() => {
     clearInterval(pollTimer);
     clearInterval(tickTimer);
     document.removeEventListener('visibilitychange', onVisible);
+});
+
+const checkinFresh = computed(() => ['due', 'partner_done'].includes(props.checkin?.state) || (props.checkin?.state === 'revealed' && !props.checkin.recap_seen));
+
+const checkinHint = computed(() => {
+    const label = props.checkin?.label;
+
+    return (
+        {
+            due: `${label}: hogy esett együtt lenni? Pár perc az egész.`,
+            snoozed: 'Később visszahozzuk, ráérsz.',
+            partner_done: `${partner.value?.name ?? 'A párod'} már kész, te jössz 💗`,
+            waiting: `Kész vagy! Várjuk, hogy ${partner.value?.name ?? 'a párod'} is végezzen.`,
+            revealed: props.checkin?.recap_seen ? `${label} emlékkártyátok: nézzétek meg újra 💗` : `Kinyílt a ${label} emlékkártyátok ✨`,
+        }[props.checkin?.state] ?? ''
+    );
 });
 
 const tiles = computed(() =>
@@ -167,6 +185,21 @@ const tiles = computed(() =>
                 </div>
             </Link>
         </template>
+
+        <Link
+            v-if="checkin && checkin.state !== 'none'"
+            :href="route('checkins.index')"
+            class="card flex items-center gap-4 p-5 transition active:scale-[.98]"
+            :class="checkinFresh ? 'border-primary/50' : ''"
+        >
+            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-surface-2 text-primary">
+                <MoonStar :size="24" />
+            </div>
+            <div class="min-w-0">
+                <h2 class="font-extrabold">Havi visszatekintés</h2>
+                <p class="text-sm text-ink-soft">{{ checkinHint }}</p>
+            </div>
+        </Link>
 
         <section v-if="ui.tiles !== false && tiles.length" class="grid grid-cols-2 gap-3">
             <Link v-for="tile in tiles" :key="tile.label" :href="tile.href" class="card p-4 transition active:scale-95">

@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 // Needs the standard Laravel cron entry: * * * * * php artisan schedule:run
 Schedule::command('letters:deliver')->everyMinute()->withoutOverlapping();
+Schedule::command('checkins:remind')->hourly()->withoutOverlapping();

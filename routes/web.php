@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\NotificationController as AdminNotificationContro
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\CheckinController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LoveLetterController;
 use App\Http\Controllers\MaintenanceController;
@@ -72,6 +73,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/letters/pending', [LoveLetterController::class, 'pending'])->name('letters.pending');
     Route::get('/letters/{letter}', [LoveLetterController::class, 'show'])->name('letters.show');
     Route::get('/letters/{letter}/photos/{photo}', [LoveLetterController::class, 'photo'])->name('letters.photo');
+
+    // Monthly check-in ("notes" and "{checkin}" routes: literal paths first)
+    Route::middleware('feature:checkins')->prefix('checkins')->name('checkins.')->group(function () {
+        Route::get('/', [CheckinController::class, 'index'])->name('index');
+        Route::post('/notes', [CheckinController::class, 'storeNote'])->name('notes.store');
+        Route::delete('/notes/{note}', [CheckinController::class, 'destroyNote'])->name('notes.destroy');
+        Route::get('/{checkin}', [CheckinController::class, 'show'])->whereNumber('checkin')->name('show');
+        Route::put('/{checkin}/draft', [CheckinController::class, 'draft'])->whereNumber('checkin')->name('draft');
+        Route::post('/{checkin}/submit', [CheckinController::class, 'submit'])->whereNumber('checkin')->name('submit');
+        Route::post('/{checkin}/snooze', [CheckinController::class, 'snooze'])->whereNumber('checkin')->name('snooze');
+    });
 
     // Web Push
     Route::post('/push/subscribe', [PushController::class, 'subscribe'])->name('push.subscribe');

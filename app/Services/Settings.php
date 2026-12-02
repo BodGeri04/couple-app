@@ -25,6 +25,7 @@ class Settings
             'feature_snaps' => ['type' => 'bool', 'default' => true, 'section' => 'features', 'label' => 'Pillanatok (képküldés)'],
             'feature_shopping' => ['type' => 'bool', 'default' => true, 'section' => 'features', 'label' => 'Bevásárlólista'],
             'feature_wishes' => ['type' => 'bool', 'default' => true, 'section' => 'features', 'label' => 'Kívánságlista'],
+            'feature_checkins' => ['type' => 'bool', 'default' => true, 'section' => 'features', 'label' => 'Havi visszatekintés', 'hint' => 'Havonta egyszer közös, könnyed visszatekintés, privát jegyzetekkel és emlékkártyával.'],
             'feature_push' => ['type' => 'bool', 'default' => true, 'section' => 'features', 'label' => 'Push értesítések', 'hint' => 'Kikapcsolva az app nem küld értesítést (az admin teszt továbbra is működik).'],
 
             'app_name' => ['type' => 'string', 'default' => 'dateAPP', 'section' => 'ui', 'label' => 'Az app neve', 'max' => 30],
